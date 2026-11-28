@@ -1,4 +1,4 @@
-schema_version: 2
+schema_version: 1
 repository: zerovoxxx/AKClash-rules
 sources:
 - id: private-domain
@@ -110,6 +110,9 @@ sources:
   behavior: ipcidr
   min_rules: 5
 packages:
+- id: app-direct
+  behavior: classical
+  sources: []
 - id: app-proxy
   behavior: classical
   sources: []
@@ -174,6 +177,9 @@ routing:
   no_resolve: true
 - type: personal
 - type: remote
+- type: rule-set
+  provider: app-direct
+  target: DIRECT
 - type: rule-set
   provider: app-proxy
   target: Proxy

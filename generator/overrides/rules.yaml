@@ -1,4 +1,17 @@
 # Explicit service corrections; personal domains and account data are excluded.
+app-direct:
+  add:
+  - PROCESS-NAME,WeType
+  - PROCESS-NAME,WeType.exe
+  - PROCESS-NAME,WeTypeFeedback
+  - PROCESS-NAME,WeTypeSettings
+  - PROCESS-NAME,WeTypeUpdater
+  - PROCESS-NAME,com.tencent.wetype
+  - PROCESS-NAME,wetype_helper.exe
+  - PROCESS-NAME,wetype_renderer.exe
+  - PROCESS-NAME,wetype_server.exe
+  - PROCESS-NAME,wetype_service.exe
+  - PROCESS-NAME,wetype_update.exe
 app-proxy:
   add:
   - PROCESS-NAME,com.openai.chatgpt

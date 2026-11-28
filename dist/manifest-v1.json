@@ -1,9 +1,9 @@
 {
-  "schema_version": 2,
-  "version": "rules-e36b7c891c2328a0e2e84f33",
+  "schema_version": 1,
+  "version": "rules-39b9fed167600980eeb62fa6",
   "repository": "zerovoxxx/AKClash-rules",
   "kernel_revision": "70f0570405c3c2c47bb113b88db95006d239b346",
-  "generator_sha256": "db14ea888365f8cb6cfcb48b7677f194618816efbdeae32d86bc629cd0777a23",
+  "generator_sha256": "510388d7282fb912be78b4bcf2550b61d275f49c63d8b9d111bced710b2403e5",
   "files": [
     {
       "path": "licenses/MetaCubeX-GPL-3.0.txt",
@@ -137,18 +137,11 @@
       "sha256": "f65e5a3f5ac7e34cbfcad11cfc289b7598093e05a062b09c675306943fb73c06"
     },
     {
-      "path": "routing-v2.json",
-      "asset": "routing-v2.json",
+      "path": "routing-v1.json",
+      "asset": "routing-v1.json",
       "format": "json",
-      "bytes": 1374,
-      "sha256": "6e2c1a7b23f12c2b5a81e399da5802376be4534f3c8bbb3d57017f718b2deb2e"
-    },
-    {
-      "path": "routing.json",
-      "asset": "routing.json",
-      "format": "json",
-      "bytes": 1280,
-      "sha256": "5c482916dd640d11f43b639cfa8d3f1dc074ee157308667da96077ab11b03afd"
+      "bytes": 1470,
+      "sha256": "d44b085db1519195ac9546dd6886fd14e5575d1b3f2c5439eb3f8a9a476be632"
     },
     {
       "path": "sources.lock.json",
@@ -176,6 +169,16 @@
       "count": 84,
       "bytes": 2506,
       "sha256": "c362f4b40e89e248cd4ae03dda0fc81afde9c7ff88b94c6ebbab816f52e51577"
+    },
+    {
+      "path": "yaml/app-direct.yaml",
+      "asset": "app-direct.yaml",
+      "id": "app-direct",
+      "behavior": "classical",
+      "format": "yaml",
+      "count": 11,
+      "bytes": 392,
+      "sha256": "7eb3841951dd8982a0131f6eedcb5e7fb1adc62431ea64c4bec81218624698bf"
     },
     {
       "path": "yaml/app-proxy.yaml",

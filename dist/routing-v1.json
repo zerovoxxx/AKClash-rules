@@ -20,6 +20,16 @@
     },
     {
       "type": "rule-set",
+      "provider": "app-direct",
+      "target": "DIRECT"
+    },
+    {
+      "type": "rule-set",
+      "provider": "app-proxy",
+      "target": "Proxy"
+    },
+    {
+      "type": "rule-set",
       "provider": "ai-cn-domain",
       "target": "DIRECT"
     },

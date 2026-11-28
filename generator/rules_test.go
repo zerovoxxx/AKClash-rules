@@ -2,7 +2,6 @@ package main
 
 import (
 	"bytes"
-	"fmt"
 	"net/http"
 	"net/http/httptest"
 	"os"
@@ -235,7 +234,7 @@ func TestInvalidBuildDoesNotReplaceExistingOutput(t *testing.T) {
 	if err = writeBundle(dir, b); err != nil {
 		t.Fatal(err)
 	}
-	before, err := os.ReadFile(filepath.Join(dir, "manifest.json"))
+	before, err := os.ReadFile(filepath.Join(dir, "manifest-v1.json"))
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -243,7 +242,7 @@ func TestInvalidBuildDoesNotReplaceExistingOutput(t *testing.T) {
 	if err = writeBundle(dir, b); err == nil {
 		t.Fatal("accepted corrupt build")
 	}
-	after, err := os.ReadFile(filepath.Join(dir, "manifest.json"))
+	after, err := os.ReadFile(filepath.Join(dir, "manifest-v1.json"))
 	if err != nil || !bytes.Equal(before, after) {
 		t.Fatal("failed build replaced previous output")
 	}
@@ -275,72 +274,70 @@ func TestDownloadRejectsErrorsAndOversizedResponses(t *testing.T) {
 }
 
 func TestPublishValidatesBeforeCallingGitHub(t *testing.T) {
-	for _, schema := range []int{1, 2} {
-		for _, corrupt := range []bool{false, true} {
-			t.Run(fmt.Sprintf("schema-%d-%s", schema, fmtBool(corrupt)), func(t *testing.T) {
-				root := t.TempDir()
-				if err := os.MkdirAll(filepath.Join(root, "generator"), 0755); err != nil {
+	for _, corrupt := range []bool{false, true} {
+		t.Run(fmtBool(corrupt), func(t *testing.T) {
+			root := t.TempDir()
+			if err := os.MkdirAll(filepath.Join(root, "generator"), 0755); err != nil {
+				t.Fatal(err)
+			}
+			script, err := os.ReadFile("publish.sh")
+			if err != nil {
+				t.Fatal(err)
+			}
+			scriptPath := filepath.Join(root, "generator", "publish.sh")
+			if err = os.WriteFile(scriptPath, bytes.ReplaceAll(script, []byte("\r\n"), []byte("\n")), 0644); err != nil {
+				t.Fatal(err)
+			}
+			cfg, patches, lock, inputs := sampleBuild(t)
+			cfg.Packages = append(cfg.Packages,
+				Package{ID: "app-direct", Behavior: "classical"},
+				Package{ID: "app-proxy", Behavior: "classical"},
+			)
+			patches["app-direct"] = Patch{Add: []string{"PROCESS-NAME,WeType"}}
+			patches["app-proxy"] = Patch{Add: []string{"PROCESS-NAME,com.example.ai"}}
+			cfg.Routing = append(cfg.Routing[:2], append([]Route{
+				{Type: "rule-set", Provider: "app-direct", Target: "DIRECT"},
+				{Type: "rule-set", Provider: "app-proxy", Target: "Proxy"},
+			}, cfg.Routing[2:]...)...)
+			b, err := generate(cfg, patches, lock, inputs, "generator-hash")
+			if err != nil {
+				t.Fatal(err)
+			}
+			if err = writeBundle(filepath.Join(root, "dist"), b); err != nil {
+				t.Fatal(err)
+			}
+			if corrupt {
+				if err = os.Remove(filepath.Join(root, "dist", "yaml", "app-direct.yaml")); err != nil {
 					t.Fatal(err)
 				}
-				script, err := os.ReadFile("publish.sh")
+			}
+			mock := "#!/bin/sh\nprintf '%s\\n' \"$*\" >> \"$GH_TEST_LOG\"\nif [ \"$1\" = api ]; then echo 'gh: Not Found (HTTP 404)' >&2; exit 1; fi\n"
+			if err = os.WriteFile(filepath.Join(root, "gh"), []byte(mock), 0755); err != nil {
+				t.Fatal(err)
+			}
+			log := filepath.Join(root, "calls")
+			cmd := exec.Command("bash", scriptPath)
+			cmd.Env = append(os.Environ(), "PATH="+root+string(os.PathListSeparator)+os.Getenv("PATH"), "GH_TEST_LOG="+log, "GITHUB_REPOSITORY=zerovoxxx/AKClash-rules", "GITHUB_SHA=0123456789012345678901234567890123456789")
+			output, err := cmd.CombinedOutput()
+			calls, _ := os.ReadFile(log)
+			if corrupt {
+				if err == nil || len(calls) != 0 {
+					t.Fatalf("invalid artifact reached GitHub: err=%v calls=%s output=%s", err, calls, output)
+				}
+			} else {
 				if err != nil {
-					t.Fatal(err)
+					t.Fatalf("publish: %v %s", err, output)
 				}
-				scriptPath := filepath.Join(root, "generator", "publish.sh")
-				if err = os.WriteFile(scriptPath, bytes.ReplaceAll(script, []byte("\r\n"), []byte("\n")), 0644); err != nil {
-					t.Fatal(err)
+				text := string(calls)
+				if !strings.Contains(text, "dist/manifest-v1.json") || !strings.Contains(text, "dist/routing-v1.json") || !strings.Contains(text, "dist/yaml/app-direct.yaml") || !strings.Contains(text, "dist/yaml/app-proxy.yaml") || strings.Contains(text, "manifest.json") || strings.Contains(text, "manifest-v2.json") {
+					t.Fatalf("unexpected publication assets: %s", text)
 				}
-				cfg, patches, lock, inputs := sampleBuild(t)
-				if schema == 2 {
-					cfg.SchemaVersion = 2
-					cfg.Packages = append(cfg.Packages, Package{ID: "app-proxy", Behavior: "classical"})
-					patches["app-proxy"] = Patch{Add: []string{"PROCESS-NAME,com.example.ai"}}
-					cfg.Routing = append(cfg.Routing[:2], append([]Route{{Type: "rule-set", Provider: "app-proxy", Target: "Proxy"}}, cfg.Routing[2:]...)...)
+				create, upload, publish := strings.Index(text, "release create"), strings.Index(text, "release upload"), strings.Index(text, "release edit")
+				if create < 0 || upload < create || publish < upload || !strings.Contains(text, "--draft=false --latest") {
+					t.Fatalf("wrong publication order: %s", text)
 				}
-				b, err := generate(cfg, patches, lock, inputs, "generator-hash")
-				if err != nil {
-					t.Fatal(err)
-				}
-				if err = writeBundle(filepath.Join(root, "dist"), b); err != nil {
-					t.Fatal(err)
-				}
-				if corrupt {
-					name := filepath.Join(root, "dist", "mrs", "ai-cn-domain.mrs")
-					if schema == 2 {
-						name = filepath.Join(root, "dist", "yaml", "app-proxy.yaml")
-					}
-					if err = os.Remove(name); err != nil {
-						t.Fatal(err)
-					}
-				}
-				mock := "#!/bin/sh\nprintf '%s\\n' \"$*\" >> \"$GH_TEST_LOG\"\nif [ \"$1\" = api ]; then echo 'gh: Not Found (HTTP 404)' >&2; exit 1; fi\n"
-				if err = os.WriteFile(filepath.Join(root, "gh"), []byte(mock), 0755); err != nil {
-					t.Fatal(err)
-				}
-				log := filepath.Join(root, "calls")
-				cmd := exec.Command("bash", scriptPath)
-				cmd.Env = append(os.Environ(), "PATH="+root+string(os.PathListSeparator)+os.Getenv("PATH"), "GH_TEST_LOG="+log, "GITHUB_REPOSITORY=zerovoxxx/AKClash-rules", "GITHUB_SHA=0123456789012345678901234567890123456789")
-				output, err := cmd.CombinedOutput()
-				calls, _ := os.ReadFile(log)
-				if corrupt {
-					if err == nil || len(calls) != 0 {
-						t.Fatalf("invalid artifact reached GitHub: err=%v calls=%s output=%s", err, calls, output)
-					}
-				} else {
-					if err != nil {
-						t.Fatalf("publish: %v %s", err, output)
-					}
-					text := string(calls)
-					if schema == 2 && (!strings.Contains(text, "dist/manifest-v2.json") || !strings.Contains(text, "dist/yaml/app-proxy.yaml")) {
-						t.Fatalf("v2 publication assets missing: %s", text)
-					}
-					create, upload, publish := strings.Index(text, "release create"), strings.Index(text, "release upload"), strings.Index(text, "release edit")
-					if create < 0 || upload < create || publish < upload || !strings.Contains(text, "--draft=false --latest") {
-						t.Fatalf("wrong publication order: %s", text)
-					}
-				}
-			})
-		}
+			}
+		})
 	}
 }
 
@@ -351,23 +348,41 @@ func fmtBool(v bool) string {
 	return "valid"
 }
 
-func TestClassicalApplicationPackageAndLegacyManifest(t *testing.T) {
+func TestClassicalApplicationPackagesInUnifiedSchemaV1(t *testing.T) {
 	cfg, patches, lock, inputs := sampleBuild(t)
-	cfg.SchemaVersion = 2
-	cfg.Packages = append(cfg.Packages, Package{ID: "app-proxy", Behavior: "classical"})
+	cfg.Packages = append(cfg.Packages,
+		Package{ID: "app-direct", Behavior: "classical"},
+		Package{ID: "app-proxy", Behavior: "classical"},
+	)
+	patches["app-direct"] = Patch{Add: []string{"PROCESS-NAME,WeType", "PROCESS-NAME,com.tencent.wetype"}}
 	patches["app-proxy"] = Patch{Add: []string{"PROCESS-NAME,com.example.ai"}}
-	cfg.Routing = append(cfg.Routing[:2], append([]Route{{Type: "rule-set", Provider: "app-proxy", Target: "Proxy"}}, cfg.Routing[2:]...)...)
+	cfg.Routing = append(cfg.Routing[:2], append([]Route{
+		{Type: "rule-set", Provider: "app-direct", Target: "DIRECT"},
+		{Type: "rule-set", Provider: "app-proxy", Target: "Proxy"},
+	}, cfg.Routing[2:]...)...)
+
+	cfgV2 := cfg
+	cfgV2.SchemaVersion = 2
+	if _, err := generate(cfgV2, patches, lock, inputs, "generator-hash"); err == nil {
+		t.Fatal("unsupported schema_version 2 was accepted")
+	}
+
 	b, err := generate(cfg, patches, lock, inputs, "generator-hash")
 	if err != nil {
 		t.Fatal(err)
 	}
-	if _, exists := b.Files["mrs/app-proxy.mrs"]; exists {
-		t.Fatal("classical MRS must not be generated")
+	for _, forbidden := range []string{"mrs/app-direct.mrs", "mrs/app-proxy.mrs", "routing.json", "routing-v2.json"} {
+		if _, exists := b.Files[forbidden]; exists {
+			t.Fatalf("unexpected artifact generated: %s", forbidden)
+		}
 	}
 	fixtures := []Fixture{
-		{Name: "application main domain", Process: "com.example.ai", Host: "api.openai.com", Target: "Proxy", Provider: "app-proxy"},
-		{Name: "application third-party domain", Process: "com.example.ai", Host: "api.kimi.ai", Target: "Proxy", Provider: "app-proxy"},
-		{Name: "application IP-only", Process: "com.example.ai", IP: "203.0.113.9", Target: "Proxy", Provider: "app-proxy"},
+		{Name: "direct app overseas domain", Process: "WeType", Host: "api.openai.com", Target: "DIRECT", Provider: "app-direct"},
+		{Name: "direct app IP-only", Process: "com.tencent.wetype", IP: "8.8.8.8", Target: "DIRECT", Provider: "app-direct"},
+		{Name: "direct app personal override", Process: "WeType", Host: "api.openai.com", Personal: []string{"DOMAIN-SUFFIX,openai.com,Proxy"}, Target: "Proxy", Provider: "personal"},
+		{Name: "proxy app main domain", Process: "com.example.ai", Host: "api.openai.com", Target: "Proxy", Provider: "app-proxy"},
+		{Name: "proxy app third-party domain", Process: "com.example.ai", Host: "api.kimi.ai", Target: "Proxy", Provider: "app-proxy"},
+		{Name: "proxy app IP-only", Process: "com.example.ai", IP: "203.0.113.9", Target: "Proxy", Provider: "app-proxy"},
 		{Name: "other application", Process: "com.example.other", Host: "api.kimi.ai", Target: "DIRECT", Provider: "ai-cn-domain"},
 		{Name: "personal precedence", Process: "com.example.ai", Host: "api.kimi.ai", Personal: []string{"DOMAIN-SUFFIX,kimi.ai,DIRECT"}, Target: "DIRECT", Provider: "personal"},
 	}
@@ -378,42 +393,33 @@ func TestClassicalApplicationPackageAndLegacyManifest(t *testing.T) {
 	if err = writeBundle(dir, b); err != nil {
 		t.Fatal(err)
 	}
-	for name, schema := range map[string]int{"manifest.json": 1, "manifest-v2.json": 2} {
-		data, err := os.ReadFile(filepath.Join(dir, name))
-		if err != nil {
-			t.Fatal(err)
-		}
-		var manifest Manifest
-		if err = readJSON(data, &manifest); err != nil {
-			t.Fatal(err)
-		}
-		if manifest.SchemaVersion != schema || manifest.Version != b.Manifest.Version {
-			t.Fatal("incompatible manifest version")
-		}
-		found := false
-		for _, artifact := range manifest.Files {
-			if artifact.ID == "app-proxy" {
-				found = true
-				if artifact.Behavior != "classical" || artifact.Format != "yaml" {
-					t.Fatal("incorrect application format")
-				}
-			}
-			if schema == 1 && artifact.Path == "routing-v2.json" {
-				t.Fatal("v2 routing leaked into legacy manifest")
-			}
-		}
-		if found != (schema == 2) {
-			t.Fatal("application set compatibility mismatch")
+	for _, forbidden := range []string{"manifest.json", "manifest-v2.json", "routing.json", "routing-v2.json"} {
+		if _, err := os.Stat(filepath.Join(dir, forbidden)); !os.IsNotExist(err) {
+			t.Fatalf("%s must not be generated", forbidden)
 		}
 	}
-	var legacy Routing
-	if err = readJSON(b.Files["routing.json"], &legacy); err != nil {
+	data, err := os.ReadFile(filepath.Join(dir, "manifest-v1.json"))
+	if err != nil {
 		t.Fatal(err)
 	}
-	for _, route := range legacy.Rules {
-		if route.Provider == "app-proxy" {
-			t.Fatal("application route leaked into v1")
+	var manifest Manifest
+	if err = readJSON(data, &manifest); err != nil {
+		t.Fatal(err)
+	}
+	if manifest.SchemaVersion != 1 || manifest.Version != b.Manifest.Version {
+		t.Fatal("incompatible manifest version")
+	}
+	found := map[string]bool{}
+	for _, artifact := range manifest.Files {
+		if artifact.ID == "app-direct" || artifact.ID == "app-proxy" {
+			found[artifact.ID] = true
+			if artifact.Behavior != "classical" || artifact.Format != "yaml" {
+				t.Fatalf("incorrect application format for %s", artifact.ID)
+			}
 		}
+	}
+	if !found["app-direct"] || !found["app-proxy"] {
+		t.Fatalf("missing classical application sets: %v", found)
 	}
 	if _, err = loadBundle(dir); err != nil {
 		t.Fatal(err)

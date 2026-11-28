@@ -1,0 +1,12 @@
+payload:
+  - 'PROCESS-NAME,WeType'
+  - 'PROCESS-NAME,WeType.exe'
+  - 'PROCESS-NAME,WeTypeFeedback'
+  - 'PROCESS-NAME,WeTypeSettings'
+  - 'PROCESS-NAME,WeTypeUpdater'
+  - 'PROCESS-NAME,com.tencent.wetype'
+  - 'PROCESS-NAME,wetype_helper.exe'
+  - 'PROCESS-NAME,wetype_renderer.exe'
+  - 'PROCESS-NAME,wetype_server.exe'
+  - 'PROCESS-NAME,wetype_service.exe'
+  - 'PROCESS-NAME,wetype_update.exe'
