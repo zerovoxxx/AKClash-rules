@@ -20,6 +20,25 @@ app-proxy:
   - PROCESS-NAME,com.anthropic.claude
   - PROCESS-NAME,claude
   - PROCESS-NAME,claude.exe
+  - PROCESS-NAME,Claude
+  - PROCESS-NAME,Claude.exe
+  - PROCESS-NAME-REGEX,^Claude Helper.*
+  - PROCESS-NAME,codex
+  - PROCESS-NAME,codex.exe
+  - PROCESS-NAME,Codex
+  - PROCESS-NAME,Codex.exe
+  - PROCESS-NAME-REGEX,^Codex Helper.*
+  - PROCESS-NAME,com.google.android.apps.bard
+  - PROCESS-NAME,ai.x.grok
+  - PROCESS-NAME,grok
+  - PROCESS-NAME,grok.exe
+  - PROCESS-NAME,ai.perplexity.app.android
+  - PROCESS-NAME,Perplexity
+  - PROCESS-NAME,Perplexity.exe
+  - PROCESS-NAME,com.microsoft.copilot
+  - DST-PORT,3478
+  - DST-PORT,5349
+  - DST-PORT,19302
 ai-cn-domain:
   add:
   - +.kimi.ai
@@ -42,25 +61,78 @@ proxy-domain:
   - +.microsofttranslator.com
   - +.windows.com
   - +.windows.net
+  # cn-domain also contains +.aaplimg.com.
+  - guzzoni-apple-com.v.aaplimg.com
+  - stun.miwifi.com
+  - stun.chat.bilibili.com
+  - stun.qq.com
+  # These geosite/gfw suffixes also match cn-domain's +.cn.
+  - +.bloomberg.cn
+  - +.schwab.com.cn
+  - +.futu.cn
+  - +.futubull.cn
+  - +.longportapp.cn
+  - +.openapi.longbridge.cn
+  - +.openapi-trade.longbridge.cn
+  - +.openapi-quote.longbridge.cn
+  - +.tigerbbs.cn
   remove:
   - +.edgekey.net
   - +.edgesuite.net
   - +.akamaized.net
   - +.akadns.net
 platform-direct-domain:
-  add:
-  - +.digicert.com
-  - +.icloud.com
-  - +.icloud-content.com
-  - +.mzstatic.com
-  - +.aaplimg.com
-  - +.cdn-apple.com
-  - +.apple.com
-  - +.microsoft.com
-  - +.microsoftonline.com
-  - +.office.com
-  - +.office365.com
+  remove:
+  - appleid.cdn-apple.com
+  - guzzoni.apple.com
+  - guzzoni.smoot.apple.com
+  - guzzoni-apple-com.v.aaplimg.com
+  - probe.siri.apple.com
+  - seed.siri.apple.com
+  - seed-sequoia.siri.apple.com
+  - seed-swallow.siri.apple.com
 platform-direct-ip:
   add:
   - 17.0.0.0/8
-  - 43.160.230.129/32
+cn-domain:
+  remove:
+  # Broad suffixes from the domestic domain list.
+  - +.ms
+  - +.in.th
+  - +.com.fi
+  - +.com.mp
+  - +.com.tv
+  - +.go.cc
+  - +.full
+  - +.wang
+  # IP, DNS and WebRTC leak checks should see the proxy exit.
+  - +.browserleaks.com
+  - +.whoami.akamai.net
+  - +.whatismyip.com
+  - +.myip.la
+  - +.ifconfig.cc
+  - +.checkip.pw
+  - +.webrtc.win
+  # International services and shared infrastructure.
+  - +.minimax.io
+  - +.qoder.com
+  - +.qoder.ai
+  - +.bilibili.tv
+  - +.pikpak.me
+  - +.pikpakdrive.com
+  - +.tiktokrow-cdn.com
+  - +.binancezh.kim
+  - +.binancezh.link
+  - +.huobi.io
+  - +.gateweb3.io
+  - +.web3gate.io
+  - +.rarbg.to
+  - +.sci-hub.ee
+  - +.play-analytics.com
+  - +.akamai.com
+  - +.trellocdn.com
+  - +.images-amazon.com
+  - +.bstatic.com
+  - +.gandi.net
+  - +.adobesc.com
+  - +.agora.io

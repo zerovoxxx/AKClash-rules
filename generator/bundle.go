@@ -86,6 +86,8 @@ type Fixture struct {
 	Host       string          `json:"host,omitempty"`
 	IP         string          `json:"ip,omitempty"`
 	ResolvedIP string          `json:"resolved_ip,omitempty"`
+	DstPort    uint16          `json:"dst_port,omitempty"`
+	Network    string          `json:"network,omitempty"`
 	Process    string          `json:"process,omitempty"`
 	Personal   []string        `json:"personal,omitempty"`
 	Remote     []RemoteFixture `json:"remote,omitempty"`
@@ -297,7 +299,15 @@ func checkFixtures(b *Bundle, fixtures []Fixture) error {
 }
 
 func firstMatch(routes []Route, matchers map[string]ruleMatcher, f Fixture) (string, string, error) {
-	m := &C.Metadata{Host: f.Host, Process: f.Process}
+	m := &C.Metadata{Host: f.Host, Process: f.Process, DstPort: f.DstPort}
+	switch f.Network {
+	case "", "tcp":
+		m.NetWork = C.TCP
+	case "udp":
+		m.NetWork = C.UDP
+	default:
+		return "", "", fmt.Errorf("unsupported fixture network %q", f.Network)
+	}
 	if f.IP != "" {
 		var err error
 		m.DstIP, err = netip.ParseAddr(f.IP)

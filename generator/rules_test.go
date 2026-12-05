@@ -203,6 +203,34 @@ func TestRuleOrderAndExtensions(t *testing.T) {
 	}
 }
 
+func TestFixtureNetworkAndDestinationPort(t *testing.T) {
+	routes := []Route{{Type: "personal"}, {Type: "match", Target: "Proxy"}}
+	for _, tc := range []struct {
+		name, network string
+		port          uint16
+		rule          string
+		wantProvider  string
+	}{
+		{"UDP network", "udp", 3478, "NETWORK,UDP,DIRECT", "personal"},
+		{"TCP network", "tcp", 3478, "NETWORK,TCP,DIRECT", "personal"},
+		{"TCP misses UDP rule", "tcp", 3478, "NETWORK,UDP,DIRECT", "MATCH"},
+		{"omitted network defaults to TCP", "", 0, "NETWORK,TCP,DIRECT", "personal"},
+		{"destination port", "udp", 3478, "DST-PORT,3478,DIRECT", "personal"},
+		{"different destination port", "udp", 3479, "DST-PORT,3478,DIRECT", "MATCH"},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			f := Fixture{Network: tc.network, DstPort: tc.port, Personal: []string{tc.rule}}
+			_, provider, err := firstMatch(routes, nil, f)
+			if err != nil || provider != tc.wantProvider {
+				t.Fatalf("first match = %q, %v; want %q", provider, err, tc.wantProvider)
+			}
+		})
+	}
+	if _, _, err := firstMatch(routes, nil, Fixture{Network: "icmp"}); err == nil {
+		t.Fatal("accepted unsupported fixture network")
+	}
+}
+
 func TestWrittenBundleRejectsTampering(t *testing.T) {
 	cfg, patches, lock, inputs := sampleBuild(t)
 	b, err := generate(cfg, patches, lock, inputs, "generator-hash")
@@ -522,5 +550,10 @@ func TestServiceCategories(t *testing.T) {
 	}
 	if packages["chat-domain"].Behavior != "domain" || packages["chat-ip"].Behavior != "ipcidr" {
 		t.Fatal("missing domain/IP chat categories")
+	}
+	for _, r := range cfg.Routing {
+		if packages[r.Provider].Behavior == "ipcidr" && !r.NoResolve {
+			t.Errorf("IP provider %s may trigger DNS resolution", r.Provider)
+		}
 	}
 }

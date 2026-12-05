@@ -8,9 +8,9 @@
       "path": "geo/geosite/private.yaml",
       "behavior": "domain",
       "min_rules": 100,
-      "revision": "3183259a6636ad3ab4623917d6b01f42ad443aaf",
-      "sha256": "10918636e35f4182a62d4ba06e4abe70e203d53e26548d5c27abf0f9bebe475b",
-      "bytes": 3478
+      "revision": "54d457cd387fbc64e10b66266406389a669c8156",
+      "sha256": "7f396a73bf5c01725cf4a51e6089239491a0d8cb3c808bd1c524d78391221440",
+      "bytes": 3543
     },
     {
       "id": "private-ip",
@@ -19,9 +19,9 @@
       "path": "geo/geoip/private.yaml",
       "behavior": "ipcidr",
       "min_rules": 10,
-      "revision": "3183259a6636ad3ab4623917d6b01f42ad443aaf",
-      "sha256": "397ddcfd2969af6b7ed3a6e586b512ad0124a99d5cd7cc614e9fd74d434400f5",
-      "bytes": 341
+      "revision": "54d457cd387fbc64e10b66266406389a669c8156",
+      "sha256": "5c8fcfcb7305fe6a74fb279bf9aa05047fcb4b0a6289a96c81a6ee2b084148e9",
+      "bytes": 532
     },
     {
       "id": "ai-cn",
@@ -30,9 +30,9 @@
       "path": "geo/geosite/category-ai-cn.yaml",
       "behavior": "domain",
       "min_rules": 50,
-      "revision": "3183259a6636ad3ab4623917d6b01f42ad443aaf",
-      "sha256": "5c59a813db311a35274eb7cffcf0642ad8c15c27729195d625f5e5efd31ffb70",
-      "bytes": 2415
+      "revision": "54d457cd387fbc64e10b66266406389a669c8156",
+      "sha256": "aeb5763c0371b708799534772f2fdce60cb18b2c13312b6579c05cdd11380f99",
+      "bytes": 2829
     },
     {
       "id": "openai",
@@ -41,9 +41,9 @@
       "path": "geo/geosite/openai.yaml",
       "behavior": "domain",
       "min_rules": 10,
-      "revision": "3183259a6636ad3ab4623917d6b01f42ad443aaf",
-      "sha256": "19d194277b7eccade2b6d65a5a13770e028feea3e39140faaac43bd12d5a34af",
-      "bytes": 664
+      "revision": "54d457cd387fbc64e10b66266406389a669c8156",
+      "sha256": "6aede2e962e4101b061a851f5615a5db3376a4c198b3b91177b36317e9faeffb",
+      "bytes": 716
     },
     {
       "id": "anthropic",
@@ -52,9 +52,9 @@
       "path": "geo/geosite/anthropic.yaml",
       "behavior": "domain",
       "min_rules": 5,
-      "revision": "3183259a6636ad3ab4623917d6b01f42ad443aaf",
-      "sha256": "5f1bbc6cec303a0f8010303daac24d92ac58efc905b4847e397b06320e23d0c5",
-      "bytes": 211
+      "revision": "54d457cd387fbc64e10b66266406389a669c8156",
+      "sha256": "ff53ece5feaab75a13455c467ff405f036a774a4c95cc068316500ebf9d78496",
+      "bytes": 525
     },
     {
       "id": "gemini",
@@ -63,9 +63,9 @@
       "path": "geo/geosite/google-gemini.yaml",
       "behavior": "domain",
       "min_rules": 10,
-      "revision": "3183259a6636ad3ab4623917d6b01f42ad443aaf",
-      "sha256": "bf83ad16a807e314a41a94cba74eab7171b013fcfa0d8207fc966a8f5699cfac",
-      "bytes": 1248
+      "revision": "54d457cd387fbc64e10b66266406389a669c8156",
+      "sha256": "68f5782cdf07b791f8bdae332d8df0cc359a2fe17171e6a4022934708b66303a",
+      "bytes": 1558
     },
     {
       "id": "copilot",
@@ -74,9 +74,9 @@
       "path": "geo/geosite/github-copilot.yaml",
       "behavior": "domain",
       "min_rules": 3,
-      "revision": "3183259a6636ad3ab4623917d6b01f42ad443aaf",
-      "sha256": "1dcfbf4834533d757e3fc85cec2a79bd033bcf2746d32c0efd10db5502ebd3ce",
-      "bytes": 267
+      "revision": "54d457cd387fbc64e10b66266406389a669c8156",
+      "sha256": "ff10917bbda32529b6c9d304a59810da6a006873e650a0914c2b1104a50df9ed",
+      "bytes": 324
     },
     {
       "id": "xai",
@@ -85,9 +85,9 @@
       "path": "geo/geosite/xai.yaml",
       "behavior": "domain",
       "min_rules": 2,
-      "revision": "3183259a6636ad3ab4623917d6b01f42ad443aaf",
-      "sha256": "bc278d0ddab487db1db20b84289007acde3730917f67fdbd093bc8bebb8b4c91",
-      "bytes": 81
+      "revision": "54d457cd387fbc64e10b66266406389a669c8156",
+      "sha256": "29e0d3952dbd17c8e6cc42c4b6f427d4d796ccfe4a58fd23a3dea92a949ea252",
+      "bytes": 101
     },
     {
       "id": "google",
@@ -96,9 +96,9 @@
       "path": "geo/geosite/google.yaml",
       "behavior": "domain",
       "min_rules": 100,
-      "revision": "3183259a6636ad3ab4623917d6b01f42ad443aaf",
-      "sha256": "d502bd5f50dee5029a556fc01721e2be0c8cf41b053a2f6cd81761a30f0498d6",
-      "bytes": 24667
+      "revision": "54d457cd387fbc64e10b66266406389a669c8156",
+      "sha256": "355d14b4c426db29f78090dae74dd859683572f1d26f635ce82f3e6331b11aa2",
+      "bytes": 24970
     },
     {
       "id": "github",
@@ -107,9 +107,9 @@
       "path": "geo/geosite/github.yaml",
       "behavior": "domain",
       "min_rules": 20,
-      "revision": "3183259a6636ad3ab4623917d6b01f42ad443aaf",
-      "sha256": "e1c015908fae8789afb5adc395e8bbf6acb3868a48462968431eeefda0c8ca26",
-      "bytes": 2318
+      "revision": "54d457cd387fbc64e10b66266406389a669c8156",
+      "sha256": "b30aa61d5476764f5194f2f4a4b566f5055882394e75291af2237366e2077f80",
+      "bytes": 2399
     },
     {
       "id": "telegram",
@@ -118,7 +118,7 @@
       "path": "geo/geosite/telegram.yaml",
       "behavior": "domain",
       "min_rules": 5,
-      "revision": "3183259a6636ad3ab4623917d6b01f42ad443aaf",
+      "revision": "54d457cd387fbc64e10b66266406389a669c8156",
       "sha256": "4712014d6fcb434daf8b03b4740e37445109b42bc0e824f6acbce733ef92abb0",
       "bytes": 429
     },
@@ -129,7 +129,7 @@
       "path": "geo/geosite/twitter.yaml",
       "behavior": "domain",
       "min_rules": 5,
-      "revision": "3183259a6636ad3ab4623917d6b01f42ad443aaf",
+      "revision": "54d457cd387fbc64e10b66266406389a669c8156",
       "sha256": "e21969caac51ecd0534345a8b19166d7a0c31cd595a8eef167e1d82f5ed1d414",
       "bytes": 523
     },
@@ -140,7 +140,7 @@
       "path": "geo/geosite/youtube.yaml",
       "behavior": "domain",
       "min_rules": 20,
-      "revision": "3183259a6636ad3ab4623917d6b01f42ad443aaf",
+      "revision": "54d457cd387fbc64e10b66266406389a669c8156",
       "sha256": "ec32854438b8ad4e2f2f2ee0d578834c667f1d0cec4c82357e34629452d2fc5d",
       "bytes": 3821
     },
@@ -151,9 +151,9 @@
       "path": "geo/geosite/netflix.yaml",
       "behavior": "domain",
       "min_rules": 10,
-      "revision": "3183259a6636ad3ab4623917d6b01f42ad443aaf",
-      "sha256": "4cf3bf6f2b28d578894d767415bbca0cc8ff4bf326b1ad8fffd59dba41da016f",
-      "bytes": 606
+      "revision": "54d457cd387fbc64e10b66266406389a669c8156",
+      "sha256": "8df5a09035034ed72169f566ccc08779f30cebc2bf47681bf512fceef1296a68",
+      "bytes": 608
     },
     {
       "id": "spotify",
@@ -162,9 +162,31 @@
       "path": "geo/geosite/spotify.yaml",
       "behavior": "domain",
       "min_rules": 10,
-      "revision": "3183259a6636ad3ab4623917d6b01f42ad443aaf",
-      "sha256": "f3e69f940cacfa667dfe14d656523d9eb84d358a64195cd0fdefa5d3b0a0ee26",
-      "bytes": 800
+      "revision": "54d457cd387fbc64e10b66266406389a669c8156",
+      "sha256": "385c642d4b578412e43efb6594fa5de3d296f3b31959e5e1520d39213e452347",
+      "bytes": 802
+    },
+    {
+      "id": "apple-cn",
+      "repository": "MetaCubeX/meta-rules-dat",
+      "ref": "meta",
+      "path": "geo/geosite/apple-cn.yaml",
+      "behavior": "domain",
+      "min_rules": 100,
+      "revision": "54d457cd387fbc64e10b66266406389a669c8156",
+      "sha256": "97a0f9d9d843280516f88ee6473cf76c50ffd4c819680b9512b1de9d0335d928",
+      "bytes": 5094
+    },
+    {
+      "id": "microsoft-cn",
+      "repository": "MetaCubeX/meta-rules-dat",
+      "ref": "meta",
+      "path": "geo/geosite/microsoft@cn.yaml",
+      "behavior": "domain",
+      "min_rules": 100,
+      "revision": "54d457cd387fbc64e10b66266406389a669c8156",
+      "sha256": "ab31d52b2fd33112c6b26705678fe1787557c4ca467698aa326e376fea76b3e8",
+      "bytes": 5379
     },
     {
       "id": "cn-domain",
@@ -173,9 +195,9 @@
       "path": "geo/geosite/cn.yaml",
       "behavior": "domain",
       "min_rules": 70000,
-      "revision": "3183259a6636ad3ab4623917d6b01f42ad443aaf",
-      "sha256": "10da0a71d558292e73668273c91e577e5a85781bd141798e91ef7baf55b3d09e",
-      "bytes": 2293742
+      "revision": "54d457cd387fbc64e10b66266406389a669c8156",
+      "sha256": "f03c301bc6ef21349da52b377e164aa1518f5549188575bc08b4e4436651b620",
+      "bytes": 2274663
     },
     {
       "id": "cn-ip",
@@ -184,9 +206,9 @@
       "path": "geo/geoip/cn.yaml",
       "behavior": "ipcidr",
       "min_rules": 4000,
-      "revision": "3183259a6636ad3ab4623917d6b01f42ad443aaf",
-      "sha256": "72af2e5d5907a143fca60021089674618ad05ee206c4152ffefa92634388a44c",
-      "bytes": 211504
+      "revision": "54d457cd387fbc64e10b66266406389a669c8156",
+      "sha256": "97f98f3752266b1019c4012ae1e6102bc560c7e273a131460464b961c995b48a",
+      "bytes": 119145
     },
     {
       "id": "telegram-ip",
@@ -195,7 +217,7 @@
       "path": "geo/geoip/telegram.yaml",
       "behavior": "ipcidr",
       "min_rules": 5,
-      "revision": "3183259a6636ad3ab4623917d6b01f42ad443aaf",
+      "revision": "54d457cd387fbc64e10b66266406389a669c8156",
       "sha256": "12a1e7bd189fc23db25e9ac45f3bb8e9a5978048541a0358a46ef72b110812ae",
       "bytes": 274
     }

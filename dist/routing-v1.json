@@ -61,17 +61,20 @@
     {
       "type": "rule-set",
       "provider": "chat-ip",
-      "target": "Proxy"
+      "target": "Proxy",
+      "no_resolve": true
     },
     {
       "type": "rule-set",
       "provider": "platform-direct-ip",
-      "target": "DIRECT"
+      "target": "DIRECT",
+      "no_resolve": true
     },
     {
       "type": "rule-set",
       "provider": "cn-ip",
-      "target": "DIRECT"
+      "target": "DIRECT",
+      "no_resolve": true
     },
     {
       "type": "match",

@@ -91,6 +91,18 @@ sources:
   path: geo/geosite/spotify.yaml
   behavior: domain
   min_rules: 10
+- id: apple-cn
+  repository: MetaCubeX/meta-rules-dat
+  ref: meta
+  path: geo/geosite/apple-cn.yaml
+  behavior: domain
+  min_rules: 100
+- id: microsoft-cn
+  repository: MetaCubeX/meta-rules-dat
+  ref: meta
+  path: geo/geosite/microsoft@cn.yaml
+  behavior: domain
+  min_rules: 100
 - id: cn-domain
   repository: MetaCubeX/meta-rules-dat
   ref: meta
@@ -155,7 +167,9 @@ packages:
   - telegram-ip
 - id: platform-direct-domain
   behavior: domain
-  sources: []
+  sources:
+  - apple-cn
+  - microsoft-cn
 - id: platform-direct-ip
   behavior: ipcidr
   sources: []
@@ -204,11 +218,14 @@ routing:
 - type: rule-set
   provider: chat-ip
   target: Proxy
+  no_resolve: true
 - type: rule-set
   provider: platform-direct-ip
   target: DIRECT
+  no_resolve: true
 - type: rule-set
   provider: cn-ip
   target: DIRECT
+  no_resolve: true
 - type: match
   target: Proxy

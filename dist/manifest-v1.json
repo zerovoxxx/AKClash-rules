@@ -1,9 +1,9 @@
 {
   "schema_version": 1,
-  "version": "rules-39b9fed167600980eeb62fa6",
+  "version": "rules-f239e997f5aa8dca6e9f844e",
   "repository": "zerovoxxx/AKClash-rules",
   "kernel_revision": "70f0570405c3c2c47bb113b88db95006d239b346",
-  "generator_sha256": "510388d7282fb912be78b4bcf2550b61d275f49c63d8b9d111bced710b2403e5",
+  "generator_sha256": "905fd6b6047802dcf92666199083f0bdd9b0358a60579e2d4862e1744335cdf9",
   "files": [
     {
       "path": "licenses/MetaCubeX-GPL-3.0.txt",
@@ -32,9 +32,9 @@
       "id": "ai-cn-domain",
       "behavior": "domain",
       "format": "mrs",
-      "count": 117,
-      "bytes": 1128,
-      "sha256": "af7ceefb37d7e438eb337a66ac385d0ade581f7ef29a3a44549b25f2ba3b9cdd"
+      "count": 135,
+      "bytes": 1301,
+      "sha256": "90359089032369c51909d7b7ef139ff018d4d1a611419c898a94e1952d98754b"
     },
     {
       "path": "mrs/ai-proxy-domain.mrs",
@@ -42,9 +42,9 @@
       "id": "ai-proxy-domain",
       "behavior": "domain",
       "format": "mrs",
-      "count": 84,
-      "bytes": 1113,
-      "sha256": "bb2ad1f1bd0a8393a7aaa5882b7ac69590d06b45485079d92c573c0e4d882e9d"
+      "count": 110,
+      "bytes": 1417,
+      "sha256": "bea1f573b63e509d7f357686ee6be153cdab4f06ba180599239eff655973d339"
     },
     {
       "path": "mrs/chat-domain.mrs",
@@ -72,9 +72,9 @@
       "id": "cn-domain",
       "behavior": "domain",
       "format": "mrs",
-      "count": 111021,
-      "bytes": 538484,
-      "sha256": "e382b21f7a213a99ce104dfac38fee1f723a39fe7f6133c28d2b20efa6d64539"
+      "count": 110140,
+      "bytes": 532690,
+      "sha256": "587bb31e64c718d74306a644185e768defe8a78f6ee9be7282941b430a6375b9"
     },
     {
       "path": "mrs/cn-ip.mrs",
@@ -82,9 +82,9 @@
       "id": "cn-ip",
       "behavior": "ipcidr",
       "format": "mrs",
-      "count": 9647,
-      "bytes": 37852,
-      "sha256": "b2d526c3858f84a85ad1ccd5161a031284ad485013623e0d684cceb853eb2d86"
+      "count": 5402,
+      "bytes": 24653,
+      "sha256": "dc397cd816482fc2e294f8e882dcb7865518adab537f16ffd3a3057ce7ef3604"
     },
     {
       "path": "mrs/platform-direct-domain.mrs",
@@ -92,9 +92,9 @@
       "id": "platform-direct-domain",
       "behavior": "domain",
       "format": "mrs",
-      "count": 11,
-      "bytes": 179,
-      "sha256": "2e71f871d88b4962f9ed91bed1c9b90593108aceb47f3263bff4af6181aae86b"
+      "count": 346,
+      "bytes": 3180,
+      "sha256": "401fbfc88a32f838886df02da578ae8e24bc70c961d5cfc155e0324ae2d81f24"
     },
     {
       "path": "mrs/platform-direct-ip.mrs",
@@ -102,9 +102,9 @@
       "id": "platform-direct-ip",
       "behavior": "ipcidr",
       "format": "mrs",
-      "count": 2,
-      "bytes": 62,
-      "sha256": "097a3d28ce627de76548e2414d29f9e7ce3a7f86eed9059d17431179db5868b1"
+      "count": 1,
+      "bytes": 48,
+      "sha256": "02bbc25da607152726caee9d2b5924548b8e7859b990de6f8f1da6e01bb81b9b"
     },
     {
       "path": "mrs/private-domain.mrs",
@@ -112,9 +112,9 @@
       "id": "private-domain",
       "behavior": "domain",
       "format": "mrs",
-      "count": 130,
-      "bytes": 742,
-      "sha256": "0f9ba48d4d0b0d192a4e7c3548486dde05e5a92e6e58e8ea8c9cc302712a1420"
+      "count": 132,
+      "bytes": 781,
+      "sha256": "df452ab1bfb572f366f00001fa4525f16f137dc670aed2c60af0100dc397d3ec"
     },
     {
       "path": "mrs/private-ip.mrs",
@@ -122,9 +122,9 @@
       "id": "private-ip",
       "behavior": "ipcidr",
       "format": "mrs",
-      "count": 18,
-      "bytes": 155,
-      "sha256": "076ea1da10b442f01c6fb3b86a66411727a15df69d70e8d600a8a458b07a8bb0"
+      "count": 28,
+      "bytes": 236,
+      "sha256": "65027bee3076ec49024935c0eb9e4b85a447687db384d4b8d2763b6c2566ec1f"
     },
     {
       "path": "mrs/proxy-domain.mrs",
@@ -132,23 +132,23 @@
       "id": "proxy-domain",
       "behavior": "domain",
       "format": "mrs",
-      "count": 1224,
-      "bytes": 10501,
-      "sha256": "f65e5a3f5ac7e34cbfcad11cfc289b7598093e05a062b09c675306943fb73c06"
+      "count": 1247,
+      "bytes": 10807,
+      "sha256": "bb698440c0e7feb5cfaab618bd39ea100950cd87ad748bcf9f1db19ab0061e24"
     },
     {
       "path": "routing-v1.json",
       "asset": "routing-v1.json",
       "format": "json",
-      "bytes": 1470,
-      "sha256": "d44b085db1519195ac9546dd6886fd14e5575d1b3f2c5439eb3f8a9a476be632"
+      "bytes": 1548,
+      "sha256": "2a0348bc9df286b7dda04a7746e0a15061d929b00e6f5aa32c64fb4448dce393"
     },
     {
       "path": "sources.lock.json",
       "asset": "sources.lock.json",
       "format": "json",
-      "bytes": 6601,
-      "sha256": "fec3ff730b11f032d18e79d0b8162490722d16a129cd72c36d67f1153b93a5ad"
+      "bytes": 7344,
+      "sha256": "ad4e43e6b3a86ccff9299d931bafdaad831760def175996d7a08bc2c25014ef0"
     },
     {
       "path": "yaml/ai-cn-domain.yaml",
@@ -156,9 +156,9 @@
       "id": "ai-cn-domain",
       "behavior": "domain",
       "format": "yaml",
-      "count": 117,
-      "bytes": 2451,
-      "sha256": "2d5ba46abde6aa3c8680b6f631510bac6b0fd0ca82cf56cdc7140b8aaaaf8d06"
+      "count": 135,
+      "bytes": 2865,
+      "sha256": "a3160677f5cc38f7279bce6953426a24d0c0ef4c55ed6621488bace007ce370e"
     },
     {
       "path": "yaml/ai-proxy-domain.yaml",
@@ -166,9 +166,9 @@
       "id": "ai-proxy-domain",
       "behavior": "domain",
       "format": "yaml",
-      "count": 84,
-      "bytes": 2506,
-      "sha256": "c362f4b40e89e248cd4ae03dda0fc81afde9c7ff88b94c6ebbab816f52e51577"
+      "count": 110,
+      "bytes": 3259,
+      "sha256": "9986e24db2ecd17cf690b165090560e9558f172369ae529d6f079a93abb2b9cd"
     },
     {
       "path": "yaml/app-direct.yaml",
@@ -186,9 +186,9 @@
       "id": "app-proxy",
       "behavior": "classical",
       "format": "yaml",
-      "count": 6,
-      "bytes": 201,
-      "sha256": "078f90cac344e2bfa088ac3f3db2f1f38c7c165290ae283c4a369ed93b81b60d"
+      "count": 25,
+      "bytes": 788,
+      "sha256": "c11fc4837ddca0d774d96f88d4310498f9d24cd0ad5a98cc3bc8aca8d8d39a8b"
     },
     {
       "path": "yaml/chat-domain.yaml",
@@ -216,9 +216,9 @@
       "id": "cn-domain",
       "behavior": "domain",
       "format": "yaml",
-      "count": 111021,
-      "bytes": 2293742,
-      "sha256": "00fd9446ffc3eb708c8e3a61da3835f1bcc3eb7e45c4f13c7f9cf2f64c070a0a"
+      "count": 110140,
+      "bytes": 2273956,
+      "sha256": "fd681571cea072d6f0dd2ed63d9b190d73ab30c02aa3c7abd6b15fe863b4cb70"
     },
     {
       "path": "yaml/cn-ip.yaml",
@@ -226,9 +226,9 @@
       "id": "cn-ip",
       "behavior": "ipcidr",
       "format": "yaml",
-      "count": 9647,
-      "bytes": 211504,
-      "sha256": "7a0aa101e6edca38b440cafb4c7369ce91bf24742fab7ae25391e690009fc8e4"
+      "count": 5402,
+      "bytes": 119145,
+      "sha256": "e38069e15863dd20bee43658c891e28de23df11e785e32ed82140716ee9f1667"
     },
     {
       "path": "yaml/platform-direct-domain.yaml",
@@ -236,9 +236,9 @@
       "id": "platform-direct-domain",
       "behavior": "domain",
       "format": "yaml",
-      "count": 11,
-      "bytes": 248,
-      "sha256": "8ddf4c5d7b4b0daa66dfffb8b160c29c7331c388196297ef208fce6e042c50d1"
+      "count": 346,
+      "bytes": 10223,
+      "sha256": "01bba57bcf2faf700180f25bfb48e528ee03b8aaf840256ce7033c9025668fcb"
     },
     {
       "path": "yaml/platform-direct-ip.yaml",
@@ -246,9 +246,9 @@
       "id": "platform-direct-ip",
       "behavior": "ipcidr",
       "format": "yaml",
-      "count": 2,
-      "bytes": 50,
-      "sha256": "fff50d10b789b931b2aa9c55b2633227db7c6be285c865aaf44b2f8f3009c9cf"
+      "count": 1,
+      "bytes": 26,
+      "sha256": "1fdf5146f069890d5a1423bfc5e95ea9e3bbeba1a2482fb9b7e7533076ca8ab4"
     },
     {
       "path": "yaml/private-domain.yaml",
@@ -256,9 +256,9 @@
       "id": "private-domain",
       "behavior": "domain",
       "format": "yaml",
-      "count": 130,
-      "bytes": 3478,
-      "sha256": "d26f1f983d63eb27c6d7b27e0d1ce5ffcfbad30a52af732f195cdd5f71fc69c2"
+      "count": 132,
+      "bytes": 3543,
+      "sha256": "cd6bde27d1900bc603e184e1375a8adb6c65aa47c984bae74cde41b4564b80b8"
     },
     {
       "path": "yaml/private-ip.yaml",
@@ -266,9 +266,9 @@
       "id": "private-ip",
       "behavior": "ipcidr",
       "format": "yaml",
-      "count": 18,
-      "bytes": 341,
-      "sha256": "9458dee54d7d70c7710478d36aa106d948eac35a9086702e034acc4132ab42e6"
+      "count": 28,
+      "bytes": 532,
+      "sha256": "56bbdbaa0b56073fe88944231f5b93bfbb3fe0d27c51fdcf537c492d2265908e"
     },
     {
       "path": "yaml/proxy-domain.yaml",
@@ -276,9 +276,9 @@
       "id": "proxy-domain",
       "behavior": "domain",
       "format": "yaml",
-      "count": 1224,
-      "bytes": 29225,
-      "sha256": "a1a2fad15af63b9939f7e17c4b2c85484f0a613df9f72a0ddbe02fcaa3bb2cf4"
+      "count": 1247,
+      "bytes": 29944,
+      "sha256": "d9b22dbe5e159fd420215a0ecf102758cd6dda7a771eca84e73e37e34cd36faa"
     }
   ]
 }

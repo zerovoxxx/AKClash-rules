@@ -8,13 +8,14 @@ AKClash 的公共规则库，独立于客户端发布。国内 AI 默认直连�
 
 ## 工程目录
 
-生产与消费分成两个目录，仓库根目录只保留说明、许可证和 GitHub 工作流：
+维护者在 `generator/` 配置和验证规则，客户端从 `dist/` 读取产物。规则变更按日期记录在 `changelog/`。
 
 ```text
 AKClash-rules/
 ├─ README.md
 ├─ LICENSE                         生成工具的 GPL-3.0 许可证
 ├─ .github/workflows/rules.yml     验证、每日更新与发布
+├─ changelog/                     路由行为、上游版本与验证记录
 ├─ generator/                     生产加工：只供规则维护者使用
 │  ├─ go.mod / go.sum              固定工具链和内核依赖
 │  ├─ main.go / rules.go / bundle.go
@@ -38,25 +39,39 @@ AKClash-rules/
 
 ## 分类与来源
 
-| 类别 | 产物 ID | 首版内容 | 默认出口 |
+| 类别 | 产物 ID | 规则内容 | 默认出口 |
 | --- | --- | --- | --- |
 | 私有网络 | `private-domain`、`private-ip` | 私有域名与 IPv4/IPv6 | DIRECT |
 | 应用直连 | `app-direct` | 微信输入法（WeType）Android 包名、macOS 及 Windows 进程；classical YAML | DIRECT |
-| 应用代理 | `app-proxy` | ChatGPT Android/桌面、Claude Android 包名及 Claude Code 原生进程匹配；classical YAML | Proxy |
+| 应用与端口代理 | `app-proxy` | ChatGPT、Claude、Codex、Gemini、Grok、Perplexity、Microsoft Copilot 的指定客户端或 CLI 进程，以及 STUN 常用目的端口，使用 classical YAML | Proxy |
 | 国内 AI | `ai-cn-domain` | 国内 AI 分类，加 Kimi/Moonshot 补充 | DIRECT |
 | 海外 AI | `ai-proxy-domain` | OpenAI、Claude、Gemini、Copilot、Grok | Proxy |
-| 聊天通信 | `chat-domain`、`chat-ip` | 首版来源为 Telegram 域名与 IPv4/IPv6 | Proxy |
-| 通用代理服务 | `proxy-domain` | Google/Play、GitHub、X、YouTube、Netflix、Spotify 与明确的平台代理例外 | Proxy |
-| 平台直连 | `platform-direct-domain`、`platform-direct-ip` | Apple/Microsoft 直连域名；Apple 公网 IP | DIRECT |
-| 国内网络 | `cn-domain`、`cn-ip` | 国内域名与 IPv4/IPv6 | DIRECT |
+| 聊天通信 | `chat-domain`、`chat-ip` | Telegram 域名与 IPv4/IPv6 网段 | Proxy |
+| 通用代理服务 | `proxy-domain` | Google/Play、GitHub、X、YouTube、Netflix、Spotify，以及平台、STUN、境外金融资讯域名例外 | Proxy |
+| 平台直连 | `platform-direct-domain`、`platform-direct-ip` | Apple 与 Microsoft 中国区域名清单，及 Apple 公网段 `17.0.0.0/8` | DIRECT |
+| 国内网络 | `cn-domain`、`cn-ip` | 经后缀、泄露检测站和海外服务排除的国内域名，以及中国 IPv4/IPv6 网段 | DIRECT |
 
 按用途分类，具体软件只作为来源，不以 `telegram` 命名公开产物。聊天通信统一归入 chat 类别；域名产物为 `yaml/chat-domain.yaml`，IP 产物为 `yaml/chat-ip.yaml`，对应 `mrs/chat-domain.mrs` 与 `mrs/chat-ip.mrs`。MRS 只支持分别存储 domain 或 ipcidr，因此同一类别保留这两种文件；新增聊天服务可扩充该类别的来源。目前不表示已覆盖所有聊天软件。
 
 域名/IP 产物使用 `<类别>-domain.yaml` / `<类别>-ip.yaml`，MRS 使用同名 `.mrs`，清单 ID 与文件名一致。`-ip` 对应 `behavior: ipcidr`，同一文件同时包含 IPv4/IPv6；上游来源 ID 不属于消费接口，继续保留原来源标识。`yaml/app-direct.yaml` 与 `yaml/app-proxy.yaml` 使用 `behavior: classical`，只生成 YAML，不生成 MRS。
 
-应用包名及进程名在 [overrides/rules.yaml](generator/overrides/rules.yaml) 的 `app-direct.add` 与 `app-proxy.add` 中维护。payload 不带出口；由 `RULE-SET,app-direct,DIRECT` 或 `RULE-SET,app-proxy,Proxy` 统一指定。两个应用集合依次位于私网、个人规则和既有远程集合之后、域名分类之前。客户端不硬编码应用列表；后续修改规则输入并发布新规则版本即可更新应用列表，集合保持非空。
+应用包名、进程名和目的端口在 `app-direct.add` 与 `app-proxy.add` 中维护。出口由 `RULE-SET,app-direct,DIRECT` 和 `RULE-SET,app-proxy,Proxy` 指定。首次命中的规则生效，顺序为私网 → 个人规则 → 远程集合 → `app-direct` → `app-proxy` → 服务与国内域名 → 公网 IP 分类 → `MATCH,Proxy`。客户端从规则包读取应用列表，维护者可通过发布新规则版本更新它。[规则修订](generator/overrides/rules.yaml)
 
-微信输入法（WeType）纳入 `app-direct`：Android 使用官方包名 `com.tencent.wetype`；macOS 覆盖主进程与内置辅助进程 `WeType`、`WeTypeSettings`、`WeTypeUpdater`、`WeTypeFeedback`；Windows 覆盖 `WeType.exe`、`wetype_helper.exe`、`wetype_renderer.exe`、`wetype_server.exe`、`wetype_service.exe`、`wetype_update.exe`。Claude Android 使用[官方 Google Play 包名](https://play.google.com/store/apps/details?id=com.anthropic.claude) `com.anthropic.claude`；Claude Code 使用[原生安装](https://code.claude.com/docs/en/setup)的进程名 `claude`（macOS/Linux）和 `claude.exe`（Windows）；ChatGPT 桌面进程为 `ChatGPT`（macOS）和 `ChatGPT.exe`（Windows），与 Android `com.openai.chatgpt` 共用 `app-proxy`。npm 安装若被识别为 `node` / `node.exe`，继续使用已有 Anthropic 域名规则，不把所有 Node.js 进程纳入应用代理。私网、个人及远程规则仍优先于两个应用集合。
+微信输入法（WeType）纳入 `app-direct`。Android 使用官方包名 `com.tencent.wetype`。macOS 覆盖主进程与内置辅助进程 `WeType`、`WeTypeSettings`、`WeTypeUpdater`、`WeTypeFeedback`。Windows 覆盖 `WeType.exe`、`wetype_helper.exe`、`wetype_renderer.exe`、`wetype_server.exe`、`wetype_service.exe`、`wetype_update.exe`。
+
+Claude 桌面使用 `Claude`（macOS）、`Claude.exe`（Windows）和正则 `^Claude Helper.*`，覆盖 Renderer、Plugin 等辅助进程。Android 使用 `com.anthropic.claude`，Claude Code 原生安装使用 `claude` 或 `claude.exe`。npm 安装若被识别为 `node` 或 `node.exe`，其 Anthropic 请求按域名匹配。ChatGPT 的 `ChatGPT`、`ChatGPT.exe` 和 `com.openai.chatgpt` 同属 `app-proxy`。[Claude Android](https://play.google.com/store/apps/details?id=com.anthropic.claude) · [Claude Code 原生安装](https://code.claude.com/docs/en/setup)
+
+`app-proxy` 也按下表匹配海外 AI 官方客户端和 CLI。按默认路由，这些进程访问厂商域名、国内 AI、Apple 登录或公网 IP 时走 Proxy，访问 `192.168.1.1` 等内网地址时由 `private-ip` 优先直连。
+
+| 客户端 | Android 包名 | 桌面或 CLI 进程 |
+| --- | --- | --- |
+| OpenAI Codex | — | CLI 为 `codex`、`codex.exe`，桌面端为 `Codex`、`Codex.exe`，辅助进程使用正则 `^Codex Helper.*` |
+| Google Gemini | `com.google.android.apps.bard` | — |
+| xAI Grok | `ai.x.grok` | CLI 为 `grok`、`grok.exe` |
+| Perplexity | `ai.perplexity.app.android` | `Perplexity`、`Perplexity.exe` |
+| Microsoft Copilot | `com.microsoft.copilot` | — |
+
+STUN / WebRTC 有两条代理路径。小米、哔哩哔哩、腾讯的 `stun.miwifi.com`、`stun.chat.bilibili.com`、`stun.qq.com` 精确命中 `proxy-domain`。目的端口 3478、5349、19302 更早命中 `app-proxy`，覆盖 TCP 和 UDP，也覆盖直接向公网 IP 发包的情形。按默认路由，发往 `120.92.65.242:3478` 的 UDP 走 Proxy，发往 `192.168.1.1:3478` 的 UDP 由 `private-ip` 直连。
 
 域名和 IP **可以**写进一个 `behavior: classical` 的 YAML，例如：
 
@@ -66,11 +81,17 @@ payload:
   - IP-CIDR,149.154.160.0/20
 ```
 
-但 classical 混合集不能编译成一个 MRS；而且一个 RULE-SET 只有一个外层匹配位置。当前设计中，聊天域名在国内域名前、聊天 IP 在国内域名后，以确保已知国内域名不会因解析到聊天网段而提前代理。简单合并成一个前置 Provider 会改变路由结果。因此继续按类型分包，YAML/MRS 一一对应，不额外维护混合副本；客户端可以将两个文件合并展示为一个“聊天通信”类别。格式依据见 [规则集合内容](https://wiki.metacubex.one/config/rule-providers/content/) 与 [MRS 支持范围](https://wiki.metacubex.one/config/rule-providers/#format)。
+MRS 分别存储 domain 和 ipcidr，每个 RULE-SET 在路由表中有一个匹配位置。聊天域名先于国内域名匹配，聊天 IP 排在国内域名之后。两个包各自提供 YAML 和 MRS，客户端可以合并展示为“聊天通信”。[规则集合内容](https://wiki.metacubex.one/config/rule-providers/content/) · [MRS 支持范围](https://wiki.metacubex.one/config/rule-providers/#format)
 
 类别表达路由意图，数据形态决定文件拆分，不按固定行数切包。上游的共享域名可能跨类别重叠，不能把分类名称当作天然互斥保证；以 `routing-v1.json` 的首次匹配和回归样例决定实际出口。通用代理包不再重复整份聊天来源。
 
-主来源是 [MetaCubeX/meta-rules-dat](https://github.com/MetaCubeX/meta-rules-dat) 的 18 个 YAML 文件。其国内域名包含来自 [blackmatrix7/ios_rule_script](https://github.com/blackmatrix7/ios_rule_script) 的 ChinaMax 数据，首版不再叠加完整 ChinaMax。后续补充来源须明确许可证、类型、最小条数和匹配样例。
+生成器从 MetaCubeX/meta-rules-dat 的 `meta` 分支读取 20 个 YAML 文件。国内域名已包含 blackmatrix7/ios_rule_script 的 ChinaMax 数据。后续补充来源须明确许可证、类型、最小条数和匹配样例。[MetaCubeX/meta-rules-dat](https://github.com/MetaCubeX/meta-rules-dat) · [blackmatrix7/ios_rule_script](https://github.com/blackmatrix7/ios_rule_script)
+
+`platform-direct-domain` 合并 `geo/geosite/apple-cn.yaml` 和 `geo/geosite/microsoft@cn.yaml`，每个来源至少 100 条。软件更新、商店和下载主机如 `swscan.apple.com`、`store.apple.com`、`download.microsoft.com`、`officecdn.microsoft.com` 直连。`apple.com`、`icloud.com`、`microsoft.com`、`office.com` 主域以及 Apple ID、Private Relay、Siri 和 Microsoft 登录的审计样例走 Proxy。iTunes、Bing、Live、Windows 等显式代理例外优先。`platform-direct-ip` 仅含 `17.0.0.0/8`，个人服务器的直连需求由 `personal` 槽位承载。
+
+`cn-domain` 排除了 `+.ms`、`+.in.th` 等宽泛后缀、IP/DNS/WebRTC 泄露检测站、国际 AI 和受限海外服务。对仍受 `+.cn` 覆盖的境外金融资讯域名，`proxy-domain` 先匹配 Bloomberg、富途、长桥指定 API 等例外。完整排除清单与回归结果见[本次分流审计](changelog/2026-12-05-routing-audit-and-direct-leak-fixes.md)。
+
+四个 IP 集合 `private-ip`、`chat-ip`、`platform-direct-ip`、`cn-ip` 均在路由中设置 `no_resolve: true`，消费方将其映射为 RULE-SET 末尾的 `no-resolve`。匹配时只使用连接元数据中已有的目的 IP。仅有未列名域名且无更早命中时，流量落到 `MATCH,Proxy`，避免为分类发起本地 DNS 查询后因污染结果或 CloudFront 中国 PoP 的重叠网段误走直连。裸 IPv4 和 IPv6 仍按所属网段匹配。
 
 国内 AI 使用 `category-ai-cn` 加显式补充；海外 AI 选取五个具体服务集合，不直接采用整个 `category-ai-!cn`。修订包含 Copilot 精确服务补充、移除共享遥测域名及宽泛 CDN 后缀。全部来源和修订见 [sources.yaml](generator/sources.yaml) 与 [overrides/rules.yaml](generator/overrides/rules.yaml)。
 
@@ -78,10 +99,11 @@ payload:
 
 ## 如何生产
 
-需要 Go 1.26.2 和 Git。从仓库根目录进入 `generator/` 后执行：
+构建需要 Go 1.26.2 或更高版本以及 Git。在仓库根目录可运行以下命令。
 
 ```bash
 cd generator
+test -z "$(gofmt -l *.go)"
 go test -race ./...
 go vet ./...
 go run . build       # 按 sources.lock.json 固定来源重建 ../dist
@@ -98,7 +120,7 @@ bash -n publish.sh
 2. 严格解析非空 YAML payload，拒绝非字符串、错误域名/CIDR、混合类型及低于最低条数的输入。
 3. 应用补充与排除，规范化、排序和去重，保留精确域名/后缀以及 IPv4/IPv6 语义。
 4. 生成可读 YAML，再将 domain/ipcidr 编译 MRS；classical 使用 YAML。固定内核与当前 Android 基线相同：`chen08209/Clash.Meta@70f0570405c3c2c47bb113b88db95006d239b346`。
-5. 分别验证全 YAML 与 MRS＋classical YAML 两条消费路径，用实际内核核对第一命中和出口；覆盖应用域名/第三方/纯 IP、其他应用、国内/海外 AI、聊天、个人及远程例外、平台冲突、私网、IPv6 和兜底。
+5. 用固定内核分别验证全 YAML 与 MRS＋classical YAML 的首个命中集合和出口。样例覆盖应用进程、STUN 域名和目的端口、平台与国内域名重叠、延迟 DNS 与已知 IP、私网、IPv6、个人及远程例外和兜底。
 6. 生成统一 schema 1 清单 `manifest-v1.json` 与路由 `routing-v1.json`，记录内核、生成器和文件的类型、条数、大小、SHA-256；版本号由清单完整内容计算。全部验证成功后原子替换 `dist/`；失败保留原产物。
 
 修正规则应编辑来源或修订输入，再重新生成，不手改 `dist/`。新增类别还需要配置其路由位置和匹配样例。格式约束见 [mihomo 规则集合文档](https://wiki.metacubex.one/config/rule-providers/)。
@@ -125,7 +147,7 @@ rule-providers:
     path: ./dist/mrs/chat-ip.mrs
 rules:
   - RULE-SET,chat-domain,Proxy
-  - RULE-SET,chat-ip,Proxy
+  - RULE-SET,chat-ip,Proxy,no-resolve
 ```
 
 这只是聊天类别的引用示例，需要消费方已有 `Proxy` 节点组。应用直连集合使用 `path: ./dist/yaml/app-direct.yaml`、`behavior: classical`、`format: yaml`，引用为 `RULE-SET,app-direct,DIRECT`；应用代理集合使用 `path: ./dist/yaml/app-proxy.yaml`，引用为 `RULE-SET,app-proxy,Proxy`。完整路由顺序见 [dist/routing-v1.json](dist/routing-v1.json)。路由 JSON 是供客户端组装的数据契约，不是完整 Clash 配置；domain/ipcidr 的 YAML 和 MRS 表示相同规则，classical 只提供 YAML。
