@@ -44,7 +44,7 @@ AKClash-rules/
 | 私有网络 | `private-domain`、`private-ip` | 私有域名与 IPv4/IPv6 | DIRECT |
 | 应用直连 | `app-direct` | 微信输入法（WeType）Android 包名、macOS 及 Windows 进程；classical YAML | DIRECT |
 | 应用与端口代理 | `app-proxy` | ChatGPT、Claude、Codex、Gemini、Grok、Perplexity、Microsoft Copilot 的指定客户端或 CLI 进程，以及 STUN 常用目的端口，使用 classical YAML | PROXY |
-| 国内 AI | `ai-cn-domain` | 国内 AI 分类，加 Kimi/Moonshot 补充 | DIRECT |
+| 国内 AI | `ai-cn-domain` | 国内 AI 分类，另补充 Kimi、Moonshot 和千问（`qwen.ai` 及其子域名） | DIRECT |
 | 海外 AI | `ai-proxy-domain` | OpenAI、Claude、Gemini、Copilot、Grok | PROXY |
 | 聊天通信 | `chat-domain`、`chat-ip` | Telegram 域名与 IPv4/IPv6 网段 | PROXY |
 | 通用代理服务 | `proxy-domain` | Google/Play、GitHub、X、YouTube、Netflix、Spotify，以及平台、STUN、境外金融资讯域名例外 | PROXY |

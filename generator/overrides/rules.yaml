@@ -43,6 +43,7 @@ ai-cn-domain:
   add:
   - +.kimi.ai
   - +.moonshot.ai
+  - +.qwen.ai
 ai-proxy-domain:
   add:
   - +.copilot.microsoft.com
