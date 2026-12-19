@@ -196,19 +196,19 @@ routing:
   target: DIRECT
 - type: rule-set
   provider: app-proxy
-  target: Proxy
+  target: PROXY
 - type: rule-set
   provider: ai-cn-domain
   target: DIRECT
 - type: rule-set
   provider: ai-proxy-domain
-  target: Proxy
+  target: PROXY
 - type: rule-set
   provider: chat-domain
-  target: Proxy
+  target: PROXY
 - type: rule-set
   provider: proxy-domain
-  target: Proxy
+  target: PROXY
 - type: rule-set
   provider: platform-direct-domain
   target: DIRECT
@@ -217,7 +217,7 @@ routing:
   target: DIRECT
 - type: rule-set
   provider: chat-ip
-  target: Proxy
+  target: PROXY
   no_resolve: true
 - type: rule-set
   provider: platform-direct-ip
@@ -228,4 +228,4 @@ routing:
   target: DIRECT
   no_resolve: true
 - type: match
-  target: Proxy
+  target: PROXY

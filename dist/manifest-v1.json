@@ -1,9 +1,9 @@
 {
   "schema_version": 1,
-  "version": "rules-f239e997f5aa8dca6e9f844e",
+  "version": "rules-afc31c41cebe4a1436c491b7",
   "repository": "zerovoxxx/AKClash-rules",
   "kernel_revision": "70f0570405c3c2c47bb113b88db95006d239b346",
-  "generator_sha256": "905fd6b6047802dcf92666199083f0bdd9b0358a60579e2d4862e1744335cdf9",
+  "generator_sha256": "c51bdc8300fba766f3099bc68ede155fdf16d00b4f79c1b6469dbec40deec522",
   "files": [
     {
       "path": "licenses/MetaCubeX-GPL-3.0.txt",
@@ -141,7 +141,7 @@
       "asset": "routing-v1.json",
       "format": "json",
       "bytes": 1548,
-      "sha256": "2a0348bc9df286b7dda04a7746e0a15061d929b00e6f5aa32c64fb4448dce393"
+      "sha256": "6e5a78b045123c91d377e61d4a4ead77fabc0afa7ebc6c9a4cca4cda9a377cd2"
     },
     {
       "path": "sources.lock.json",

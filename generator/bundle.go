@@ -151,14 +151,14 @@ func validateRouting(routes []Route, packages map[string]Package) error {
 			}
 			seen["provider:"+r.Provider]++
 		case "match":
-			if i != len(routes)-1 || r.Target != "Proxy" || r.Provider != "" || r.NoResolve {
-				return errors.New("MATCH,Proxy must appear only at the end")
+			if i != len(routes)-1 || r.Target != "PROXY" || r.Provider != "" || r.NoResolve {
+				return errors.New("MATCH,PROXY must appear only at the end")
 			}
 			seen["match"]++
 		default:
 			return fmt.Errorf("unsupported route type %q", r.Type)
 		}
-		if r.Type == "rule-set" && r.Target != "DIRECT" && r.Target != "Proxy" {
+		if r.Type == "rule-set" && r.Target != "DIRECT" && r.Target != "PROXY" {
 			return fmt.Errorf("unsupported target %q", r.Target)
 		}
 	}

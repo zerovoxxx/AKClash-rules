@@ -27,7 +27,7 @@ func TestInvalidPayloadRejected(t *testing.T) {
 		{"URL in domain", "domain", "payload: ['https://example.com']"},
 		{"classical in domain", "domain", "payload: ['DOMAIN,example.com']"},
 		{"empty", "domain", "payload: []"},
-		{"full config", "domain", "rules: ['MATCH,Proxy']"},
+		{"full config", "domain", "rules: ['MATCH,PROXY']"},
 		{"duplicate keys", "domain", "payload: ['a.com']\npayload: ['b.com']"},
 		{"multiple documents", "domain", "payload: ['a.com']\n---\npayload: ['b.com']"},
 		{"unsupported behavior", "classical", "payload: ['a.com']"},
@@ -134,7 +134,7 @@ func sampleBuild(t *testing.T) (Config, map[string]Patch, Lock, map[string][]byt
 	input := []byte("payload: ['+.openai.com', '+.kimi.ai']\n")
 	cfg := Config{SchemaVersion: 1, Repository: "zerovoxxx/AKClash-rules", Sources: []Source{s}, Packages: []Package{
 		{ID: "ai-cn-domain", Behavior: "domain"}, {ID: "ai-proxy-domain", Behavior: "domain", Sources: []string{"ai"}},
-	}, Routing: []Route{{Type: "personal"}, {Type: "remote"}, {Type: "rule-set", Provider: "ai-cn-domain", Target: "DIRECT"}, {Type: "rule-set", Provider: "ai-proxy-domain", Target: "Proxy"}, {Type: "match", Target: "Proxy"}}}
+	}, Routing: []Route{{Type: "personal"}, {Type: "remote"}, {Type: "rule-set", Provider: "ai-cn-domain", Target: "DIRECT"}, {Type: "rule-set", Provider: "ai-proxy-domain", Target: "PROXY"}, {Type: "match", Target: "PROXY"}}}
 	patches := map[string]Patch{"ai-cn-domain": {Add: []string{"+.kimi.ai"}}, "ai-proxy-domain": {Remove: []string{"+.kimi.ai"}}}
 	lock := Lock{SchemaVersion: 1, Sources: []LockedSource{{Source: s, Revision: "3183259a6636ad3ab4623917d6b01f42ad443aaf", SHA256: digest(input), Bytes: int64(len(input))}}}
 	return cfg, patches, lock, map[string][]byte{"ai": input}
@@ -150,18 +150,18 @@ func TestBuildReproducibleAndChecksFixtures(t *testing.T) {
 	if err != nil || !reflect.DeepEqual(first, second) {
 		t.Fatal("build is not reproducible")
 	}
-	fixtures := []Fixture{{Name: "domestic AI", Host: "api.kimi.ai", Target: "DIRECT", Provider: "ai-cn-domain"}, {Name: "overseas AI", Host: "chat.openai.com", Target: "Proxy", Provider: "ai-proxy-domain"}}
+	fixtures := []Fixture{{Name: "domestic AI", Host: "api.kimi.ai", Target: "DIRECT", Provider: "ai-cn-domain"}, {Name: "overseas AI", Host: "chat.openai.com", Target: "PROXY", Provider: "ai-proxy-domain"}}
 	if err = checkFixtures(first, fixtures); err != nil {
 		t.Fatal(err)
 	}
-	fixtures[0].Target = "Proxy"
+	fixtures[0].Target = "PROXY"
 	if err = checkFixtures(first, fixtures); err == nil {
 		t.Fatal("wrong routing expectation went undetected")
 	}
 }
 
 func TestBuildRejectsBadInputsAndReferences(t *testing.T) {
-	for _, mutation := range []string{"source hash", "empty source", "unknown provider", "unknown source", "unsafe ID", "unsupported target", "early match"} {
+	for _, mutation := range []string{"source hash", "empty source", "unknown provider", "unknown source", "unsafe ID", "unsupported target", "mixed case rule target", "mixed case fallback", "early match"} {
 		t.Run(mutation, func(t *testing.T) {
 			cfg, patches, lock, inputs := sampleBuild(t)
 			switch mutation {
@@ -177,8 +177,12 @@ func TestBuildRejectsBadInputsAndReferences(t *testing.T) {
 				cfg.Packages[0].ID = "../escape"
 			case "unsupported target":
 				cfg.Routing[2].Target = "REJECT"
+			case "mixed case rule target":
+				cfg.Routing[3].Target = "Proxy"
+			case "mixed case fallback":
+				cfg.Routing[len(cfg.Routing)-1].Target = "Proxy"
 			case "early match":
-				cfg.Routing = append([]Route{{Type: "match", Target: "Proxy"}}, cfg.Routing...)
+				cfg.Routing = append([]Route{{Type: "match", Target: "PROXY"}}, cfg.Routing...)
 			}
 			if _, err := generate(cfg, patches, lock, inputs, "generator-hash"); err == nil {
 				t.Fatal("accepted invalid build")
@@ -194,9 +198,9 @@ func TestRuleOrderAndExtensions(t *testing.T) {
 		t.Fatal(err)
 	}
 	cases := []Fixture{
-		{Name: "personal before AI", Host: "api.kimi.ai", Personal: []string{"DOMAIN-SUFFIX,kimi.ai,Proxy"}, Target: "Proxy", Provider: "personal"},
+		{Name: "personal before AI", Host: "api.kimi.ai", Personal: []string{"DOMAIN-SUFFIX,kimi.ai,PROXY"}, Target: "PROXY", Provider: "personal"},
 		{Name: "remote before AI", Host: "api.openai.com", Remote: []RemoteFixture{{Behavior: "domain", Payload: []string{"+.openai.com"}, Target: "DIRECT"}}, Target: "DIRECT", Provider: "remote"},
-		{Name: "default fallback", Host: "unlisted.routing-check.net", Target: "Proxy", Provider: "MATCH"},
+		{Name: "default fallback", Host: "unlisted.routing-check.net", Target: "PROXY", Provider: "MATCH"},
 	}
 	if err = checkFixtures(b, cases); err != nil {
 		t.Fatal(err)
@@ -204,7 +208,7 @@ func TestRuleOrderAndExtensions(t *testing.T) {
 }
 
 func TestFixtureNetworkAndDestinationPort(t *testing.T) {
-	routes := []Route{{Type: "personal"}, {Type: "match", Target: "Proxy"}}
+	routes := []Route{{Type: "personal"}, {Type: "match", Target: "PROXY"}}
 	for _, tc := range []struct {
 		name, network string
 		port          uint16
@@ -325,7 +329,7 @@ func TestPublishValidatesBeforeCallingGitHub(t *testing.T) {
 			patches["app-proxy"] = Patch{Add: []string{"PROCESS-NAME,com.example.ai"}}
 			cfg.Routing = append(cfg.Routing[:2], append([]Route{
 				{Type: "rule-set", Provider: "app-direct", Target: "DIRECT"},
-				{Type: "rule-set", Provider: "app-proxy", Target: "Proxy"},
+				{Type: "rule-set", Provider: "app-proxy", Target: "PROXY"},
 			}, cfg.Routing[2:]...)...)
 			b, err := generate(cfg, patches, lock, inputs, "generator-hash")
 			if err != nil {
@@ -386,7 +390,7 @@ func TestClassicalApplicationPackagesInUnifiedSchemaV1(t *testing.T) {
 	patches["app-proxy"] = Patch{Add: []string{"PROCESS-NAME,com.example.ai"}}
 	cfg.Routing = append(cfg.Routing[:2], append([]Route{
 		{Type: "rule-set", Provider: "app-direct", Target: "DIRECT"},
-		{Type: "rule-set", Provider: "app-proxy", Target: "Proxy"},
+		{Type: "rule-set", Provider: "app-proxy", Target: "PROXY"},
 	}, cfg.Routing[2:]...)...)
 
 	cfgV2 := cfg
@@ -407,10 +411,10 @@ func TestClassicalApplicationPackagesInUnifiedSchemaV1(t *testing.T) {
 	fixtures := []Fixture{
 		{Name: "direct app overseas domain", Process: "WeType", Host: "api.openai.com", Target: "DIRECT", Provider: "app-direct"},
 		{Name: "direct app IP-only", Process: "com.tencent.wetype", IP: "8.8.8.8", Target: "DIRECT", Provider: "app-direct"},
-		{Name: "direct app personal override", Process: "WeType", Host: "api.openai.com", Personal: []string{"DOMAIN-SUFFIX,openai.com,Proxy"}, Target: "Proxy", Provider: "personal"},
-		{Name: "proxy app main domain", Process: "com.example.ai", Host: "api.openai.com", Target: "Proxy", Provider: "app-proxy"},
-		{Name: "proxy app third-party domain", Process: "com.example.ai", Host: "api.kimi.ai", Target: "Proxy", Provider: "app-proxy"},
-		{Name: "proxy app IP-only", Process: "com.example.ai", IP: "203.0.113.9", Target: "Proxy", Provider: "app-proxy"},
+		{Name: "direct app personal override", Process: "WeType", Host: "api.openai.com", Personal: []string{"DOMAIN-SUFFIX,openai.com,PROXY"}, Target: "PROXY", Provider: "personal"},
+		{Name: "proxy app main domain", Process: "com.example.ai", Host: "api.openai.com", Target: "PROXY", Provider: "app-proxy"},
+		{Name: "proxy app third-party domain", Process: "com.example.ai", Host: "api.kimi.ai", Target: "PROXY", Provider: "app-proxy"},
+		{Name: "proxy app IP-only", Process: "com.example.ai", IP: "203.0.113.9", Target: "PROXY", Provider: "app-proxy"},
 		{Name: "other application", Process: "com.example.other", Host: "api.kimi.ai", Target: "DIRECT", Provider: "ai-cn-domain"},
 		{Name: "personal precedence", Process: "com.example.ai", Host: "api.kimi.ai", Personal: []string{"DOMAIN-SUFFIX,kimi.ai,DIRECT"}, Target: "DIRECT", Provider: "personal"},
 	}
@@ -459,7 +463,7 @@ func TestClassicalPayloadValidation(t *testing.T) {
 	if err != nil || len(entries) != 1 {
 		t.Fatalf("valid process payload rejected: %v %v", entries, err)
 	}
-	for _, line := range []string{"PROCESS-NAME,com.example.ai,Proxy", "PROCESS-NAME,", "MATCH,Proxy", "RULE-SET,other", "UNKNOWN,com.example.ai"} {
+	for _, line := range []string{"PROCESS-NAME,com.example.ai,PROXY", "PROCESS-NAME,", "MATCH,PROXY", "RULE-SET,other", "UNKNOWN,com.example.ai"} {
 		if _, err = normalize("classical", []string{line}); err == nil {
 			t.Fatalf("invalid classical payload accepted: %s", line)
 		}
